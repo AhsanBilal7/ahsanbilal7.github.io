@@ -1,6 +1,7 @@
 [
   { "title": "Post-Training for Self-Evolving LLMs: Challenger–Solver Self-Play & Minimax-Regret Environment Design", "venue": "",                  "status": "ongoing"   },
   { "title": "Influence-Guided RLVR Data Selection & Adaptive Curricula",  "venue": "",                  "status": "ongoing"   },
+  { "title": "Backdoor Defense for LLM Agents: Learning What Not to Learn", "venue": "",                 "status": "ongoing"   },
   { "title": "Test-Time Scaling & Adaptive Compute for LLMs",              "venue": "ICML'26",           "status": "accepted"  },
   { "title": "Test-Time Self-Correction & Refinement",                     "venue": "EMNLP'26",          "status": "submitted" },
   { "title": "Test-Time Scaling for Diffusion Language Models",            "venue": "ICLR'27",           "status": "submitted" },

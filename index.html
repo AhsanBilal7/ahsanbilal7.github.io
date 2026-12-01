@@ -97,6 +97,7 @@
     <script src="assets/js/awards.js"></script>
     <script src="assets/js/gallery.js"></script>
     <script src="assets/js/theme-toggle.js"></script>
+    <script src="assets/js/nav-projects.js"></script>
 
 <nav id="nav">
     <div class="container nav-inner">
@@ -105,14 +106,21 @@
             <ul>
                 <li><a href="#top">About</a></li>
                 <li><a href="#news">News</a></li>
-                <li><a href="#research">Research Papers</a></li>
-                <li><a href="#interests">Research Interests</a></li>
+                <li><a href="#research">Papers</a></li>
+                <li><a href="#interests">Interests</a></li>
                 <li><a href="#reviewing">Reviewing</a></li>
                 <li><a href="#awards">Awards</a></li>
                 <li><a href="#gallery">Gallery</a></li>
-                <li><a href="https://ahsanbilal7.github.io/pivotrl-nash/">Project</a></li>
-                <li><a href="assets/pdfs/cv.pdf" target="_blank" class="nav-cv">CV</a></li>
             </ul>
+            <!-- Kept outside the scrollable <ul> so they can never be pushed out of view. -->
+            <details class="nav-projects">
+                <summary>Projects</summary>
+                <div class="nav-projects-menu">
+                    <a href="https://ahsanbilal7.github.io/pivotrl-nash/">Self-Evolving LLMs</a>
+                    <a href="https://ahsanbilal7.github.io/behavior_correction/">Agent Backdoor Defense</a>
+                </div>
+            </details>
+            <a href="assets/pdfs/cv.pdf" target="_blank" class="nav-cv">CV</a>
             <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-pressed="false">
                 <span class="theme-toggle-icon" aria-hidden="true">&#127769;</span>
                 <span class="theme-toggle-label">Lights off</span>
@@ -145,7 +153,10 @@
                     <p>Currently, I focus on <strong>post-training for self-evolving LLMs</strong>: Challenger&ndash;Solver
                     self-play with minimax-regret environment design over verifiable environments, and
                     influence-guided RLVR data selection
-                    (<a href="https://ahsanbilal7.github.io/pivotrl-nash/">project overview</a>).</p>
+                    (<a href="https://ahsanbilal7.github.io/pivotrl-nash/">project overview</a>).
+                    I am also working on <strong>backdoor defense for LLM agents</strong>: repairing only the
+                    verified harmful step of a poisoned agent trajectory, with a frozen clean teacher bounding every update
+                    (<a href="https://ahsanbilal7.github.io/behavior_correction/">project overview</a>).</p>
                     <p>I hold a B.E. in Electrical Engineering from
                     <a href="https://www.nust.edu.pk/" target="_blank">NUST</a>, where I worked with
                     <a href="https://seecs.nust.edu.pk/faculty/ahmad-salman/" target="_blank" style="white-space:nowrap">Dr. Ahmad Salman</a>,
