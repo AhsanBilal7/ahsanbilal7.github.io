@@ -1,0 +1,67 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+    <title>Blog | Ahsan Bilal</title>
+    <meta charset="utf-8"/>
+    <meta name="author" content="Ahsan Bilal"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="Blog by Ahsan Bilal: short technical notes on self-evolving LLMs, reinforcement learning, and LLM agents."/>
+    <script>
+        (function () {
+            try {
+                var stored = localStorage.getItem('theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (stored === 'dark' || (!stored && prefersDark)) {
+                    document.documentElement.classList.add('dark-mode');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="stylesheet" href="../assets/css/main.css"/>
+    <link rel="stylesheet" href="../assets/css/site.css"/>
+    <link rel="stylesheet" href="../assets/css/blog.css"/>
+    <link rel="icon" type="image/png" href="../assets/images/ou_logo.png">
+    <script src="../assets/js/theme-toggle.js"></script>
+    <script src="../assets/js/nav-projects.js"></script>
+    <script src="../assets/js/blog.js"></script>
+</head>
+<body class="blog-page">
+
+<nav id="nav">
+    <div class="container nav-inner">
+        <a href="../index.html" class="nav-brand">Ahsan Bilal</a>
+        <div class="nav-right">
+            <ul>
+                <li><a href="../index.html#top">About</a></li>
+                <li><a href="../index.html#news">News</a></li>
+                <li><a href="../index.html#research">Papers</a></li>
+            </ul>
+            <a href="index.html" class="nav-blog is-active" aria-current="page">Blog</a>
+            <details class="nav-projects">
+                <summary>Projects</summary>
+                <div class="nav-projects-menu">
+                    <a href="https://ahsanbilal7.github.io/pivotrl-nash/">Self-Evolving LLMs</a>
+                    <a href="https://ahsanbilal7.github.io/behavior_correction/">Agent Backdoor Defense</a>
+                </div>
+            </details>
+            <a href="../assets/pdfs/cv.pdf" target="_blank" class="nav-cv">CV</a>
+            <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-pressed="false">
+                <span class="theme-toggle-icon" aria-hidden="true">&#127769;</span>
+                <span class="theme-toggle-label">Lights off</span>
+            </button>
+        </div>
+    </div>
+</nav>
+
+<main class="blog-wrap">
+    <header class="blog-head">
+        <span class="kicker">Notes</span>
+        <h1>Blog</h1>
+        <p>Short technical notes on my research: self-evolving LLMs, reinforcement learning, and LLM agents.</p>
+    </header>
+    <!-- populated from assets/data/blog.json by assets/js/blog.js -->
+    <ul class="blog-list" id="blog-list"></ul>
+</main>
+
+</body>
+</html>

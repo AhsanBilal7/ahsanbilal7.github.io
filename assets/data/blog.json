@@ -1,0 +1,11 @@
+[
+  {
+    "slug": "learning-from-its-own-past",
+    "title": "Learning from its own past: a self-evolving curriculum for LLM agents",
+    "date": "Dec 2026",
+    "read_time": "8 min read",
+    "summary": "A model can use its own past checkpoints to decide what to train on next. We train where the model is behind its best past self, and we remove conflicts between skills in each update.",
+    "image": "images/learning-from-its-own-past/1_pgrl_loop.png",
+    "tags": ["Self-evolving LLMs", "Reinforcement learning", "LLM agents"]
+  }
+]

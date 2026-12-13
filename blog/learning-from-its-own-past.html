@@ -1,0 +1,262 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+    <title>Learning from its own past | Ahsan Bilal</title>
+    <meta charset="utf-8"/>
+    <meta name="author" content="Ahsan Bilal"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="description" content="A self-evolving LLM agent uses its own past checkpoints to decide what to train on next. Worst-skill accuracy goes from 20.3% to 29.2% at the same training budget."/>
+    <meta property="og:title" content="Learning from its own past: a self-evolving curriculum for LLM agents"/>
+    <meta property="og:description" content="Train where the model is behind its best past self, and remove conflicts between skills in each update."/>
+    <meta property="og:image" content="https://ahsanbilal7.github.io/blog/images/learning-from-its-own-past/1_pgrl_loop.png"/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <script>
+        (function () {
+            try {
+                var stored = localStorage.getItem('theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (stored === 'dark' || (!stored && prefersDark)) {
+                    document.documentElement.classList.add('dark-mode');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="stylesheet" href="../assets/css/main.css"/>
+    <link rel="stylesheet" href="../assets/css/site.css"/>
+    <link rel="stylesheet" href="../assets/css/blog.css"/>
+    <link rel="icon" type="image/png" href="../assets/images/ou_logo.png">
+    <script src="../assets/js/theme-toggle.js"></script>
+    <script src="../assets/js/nav-projects.js"></script>
+</head>
+<body class="blog-page">
+
+<nav id="nav">
+    <div class="container nav-inner">
+        <a href="../index.html" class="nav-brand">Ahsan Bilal</a>
+        <div class="nav-right">
+            <ul>
+                <li><a href="../index.html#top">About</a></li>
+                <li><a href="../index.html#news">News</a></li>
+                <li><a href="../index.html#research">Papers</a></li>
+            </ul>
+            <a href="index.html" class="nav-blog is-active">Blog</a>
+            <details class="nav-projects">
+                <summary>Projects</summary>
+                <div class="nav-projects-menu">
+                    <a href="https://ahsanbilal7.github.io/pivotrl-nash/">Self-Evolving LLMs</a>
+                    <a href="https://ahsanbilal7.github.io/behavior_correction/">Agent Backdoor Defense</a>
+                </div>
+            </details>
+            <a href="../assets/pdfs/cv.pdf" target="_blank" class="nav-cv">CV</a>
+            <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-pressed="false">
+                <span class="theme-toggle-icon" aria-hidden="true">&#127769;</span>
+                <span class="theme-toggle-label">Lights off</span>
+            </button>
+        </div>
+    </div>
+</nav>
+
+<main class="blog-wrap">
+<article>
+    <a href="index.html" class="post-back">&larr; All posts</a>
+
+    <header class="post-header">
+        <span class="blog-meta">December 2026 &middot; 8 min read &middot; Ahsan Bilal</span>
+        <h1>Learning from its own past: a self-evolving curriculum for LLM agents</h1>
+        <p class="dek">A self-evolving model must decide what to train on next. We let its own past checkpoints make
+        this decision. The model trains where it is behind its best past self, and each update keeps the skills from
+        undoing each other.</p>
+    </header>
+
+    <div class="post-body">
+
+        <div class="callout">
+            <strong>Main result.</strong> We use Qwen3-1.7B and the same training budget as PivotRL. Worst-skill
+            accuracy increases from 20.3% to 29.2%. Mean accuracy increases from 35.3% to 40.8%.
+            The result uses 3 seeds. The paired 95% intervals include zero, so read it as a consistent trend.
+        </div>
+
+        <h2>1. The problem: what to train on next</h2>
+        <p>A self-evolving model selects its own training data. Thus, it must make the same decision again and again:
+        what to train on next.</p>
+        <p>For an agent, this decision is difficult. The agent has many skills, and a fixed budget of data must go to these
+        skills. The correct split changes during training. Some skills improve. Some skills become worse. Some
+        skills are out of reach for a small model.</p>
+
+        <h2>2. The setting</h2>
+        <p>We use local reinforcement learning (RL) for coding agents, as in
+        <a href="https://arxiv.org/abs/2603.21383" target="_blank">PivotRL</a>. A <em>pivot</em> is one decision point
+        from an expert trace: the current state and the next tool call. A verifier gives a reward of 1 when the tool
+        call of the model is functionally correct. A training step is cheap, because the model does not run the full
+        task.</p>
+        <p>We put the pivots into <em>skill families</em>. A family is one source repository, with its own code base,
+        test style, and tools. We use 10 families: 9 large repositories and one family for all other repositories.</p>
+        <p>We measure two values on held-out issues:</p>
+        <ul>
+            <li><strong>Mean accuracy</strong> over the families.</li>
+            <li><strong>Worst-family accuracy</strong>, the accuracy on the weakest family. This value shows if the model
+            leaves a skill behind.</li>
+        </ul>
+
+        <h2>3. Why "train the weakest skill" fails</h2>
+        <p>A simple curriculum sends all the data to the family with the lowest score. In our runs, this curriculum
+        failed. Its worst-family accuracy increased to 18.0%, then decreased to 8.3% at the last phase. In all 3 seeds,
+        it sent 100% of the data in phases 2 to 5 to one family. Meanwhile, the model forgot the other families.</p>
+        <figure>
+            <img src="images/learning-from-its-own-past/3_worst_family_over_phases.png"
+                 alt="Worst-family accuracy over 5 training phases. Our method rises to about 30%. The weakest-first curriculum peaks at 18.0% and falls to 8.3%.">
+            <figcaption>Worst-family accuracy per phase. Lines: mean of 3 seeds. Band: range of our 3 seeds.</figcaption>
+        </figure>
+        <p>A low score has three possible causes:</p>
+        <ol>
+            <li>The model did not learn the skill yet.</li>
+            <li>The model learned the skill and then forgot it.</li>
+            <li>The model cannot learn the skill at this size.</li>
+        </ol>
+        <p>The score alone cannot show which cause is true. We need a reference: what the model showed that it can do.</p>
+
+        <h2>4. Idea 1: compare the model with its best past self</h2>
+        <figure class="square">
+            <img src="images/learning-from-its-own-past/1_pgrl_loop.png"
+                 alt="A loop of four steps: train one model, save the checkpoint as a past self, compare each skill with the best past self, and give more data where the gap is largest.">
+            <figcaption>The loop. Each new checkpoint decides what the next phase trains on.</figcaption>
+        </figure>
+        <p>We keep every checkpoint of the run in an archive. These checkpoints are the "past selves" of the model.
+        For each family <em>f</em> and each checkpoint <em>j</em>, we calculate the <em>regret</em>:</p>
+        <p class="eq">R(f, j) = V*(f) &minus; V(&pi;<sub>j</sub>, f)</p>
+        <p>V*(f) is the best accuracy on family <em>f</em> that any past checkpoint (or the expert data) showed.
+        V(&pi;<sub>j</sub>, f) is the accuracy of checkpoint <em>j</em> on the same family.</p>
+        <ul>
+            <li>A <strong>large regret</strong> tells us that the skill is in reach: the model did it before.</li>
+            <li>A <strong>negative regret</strong> tells us that the current model is better than all its past selves.</li>
+        </ul>
+        <p>One detail is important. A maximum over noisy estimates is too high on average. Thus, we use cross-fitting:
+        we select the best checkpoint on one half of the profile pivots, and we measure it on the other half.</p>
+
+        <h2>5. Choose the data mix with a small game</h2>
+        <p>Once per phase, we set the data mix with a zero-sum game on the regret matrix R:</p>
+        <ul>
+            <li>A <strong>designer</strong> selects a mix <em>q</em> over the families. It wants a large regret.</li>
+            <li>A <strong>solver</strong> selects a mix <em>p</em> over the past checkpoints. It wants a small regret.</li>
+        </ul>
+        <p class="eq">min<sub>p</sub> max<sub>q</sub> q<sup>T</sup> R p</p>
+        <p>Two small linear programs give the solution. The designer mix <em>q*</em> is the data mix of the next phase.
+        The game sends data to the largest gap that the model can close.</p>
+        <figure>
+            <img src="images/learning-from-its-own-past/4_regret_and_data_mix.png"
+                 alt="Left: the gap of each past checkpoint falls, mean 21.0 to 0.5. Right: the family with the largest gap gets 70% of the next phase's data.">
+            <figcaption>Left: the regret of the archive decreases (mean 21.0 to 0.5 points). Right: the family with the
+            largest regret gets 70% of the next phase's data. Families above their reference get about 3% each.</figcaption>
+        </figure>
+        <p>Two rules make sure that the curriculum continues to move:</p>
+        <ul>
+            <li>If the regret of a family does not decrease, we cut its weight by half.</li>
+            <li>We always give 10% of the budget to frontier families, where even the best past checkpoint is below 20%.</li>
+        </ul>
+
+        <h2>6. Idea 2: skills conflict inside each update</h2>
+        <p>One update contains rollouts from many families. The gradients of these families often point in opposite
+        directions. Over 10,457 pairs of family gradients, 43% had a negative cosine. This value stayed between 41% and
+        45% in every phase. The conflict does not go away.</p>
+        <figure>
+            <img src="images/learning-from-its-own-past/5_gradient_conflicts.png"
+                 alt="Histogram of the cosine between family gradients, with 43% below zero. The share of conflicting pairs is 41 to 45% in every phase.">
+            <figcaption>Left: cosine between the gradients of two families in the same step. Right: share of
+            conflicting pairs per phase.</figcaption>
+        </figure>
+        <p>We apply <a href="https://arxiv.org/abs/2001.06782" target="_blank">PCGrad</a> per family in each GRPO step:</p>
+        <ol>
+            <li>Put the rollouts of the step into groups by family.</li>
+            <li>Calculate one gradient for each group.</li>
+            <li>When two group gradients conflict, remove the conflicting component.</li>
+            <li>Add the results to get the update.</li>
+        </ol>
+        <p>Each result is a linear combination of the original gradients. Thus, we only keep a small coefficient matrix
+        that we calculate from the Gram matrix of the gradients. The method needs no extra rollouts and no extra backward
+        passes. When no conflict occurs, the update is the same as standard GRPO.</p>
+        <p>This step is more important with our curriculum. The game puts the data on few families, so each batch mixes
+        families of very different sizes. Without this step, the largest family controls the update.</p>
+
+        <h2>7. Does one model keep what its past selves knew?</h2>
+        <p>A mixture of past checkpoints can be better than the latest model. We measure this with the
+        <em>population-to-policy gap</em>:</p>
+        <p class="eq">gap = worst regret of the current model &minus; worst regret of the best mixture of past checkpoints</p>
+        <p>The gap is always 0 or more. A gap of 0 means that the single model lost nothing that its past selves knew.
+        The gap uses the same regret matrix as the game, so it needs no extra evaluation.</p>
+        <figure>
+            <img src="images/learning-from-its-own-past/6_population_to_policy.png"
+                 alt="Left: the skill-loss gap over phases stays below 1 point for our method after phase 2. Right: our final model is 9.2 points above the best mix of its past checkpoints.">
+            <figcaption>Left: gap per phase. Right: worst-family accuracy of the final model and of the best mixture of its
+            past checkpoints.</figcaption>
+        </figure>
+        <ul>
+            <li>With the game and a plain update, the gap increased to 4.7 points at phase 3.</li>
+            <li>Distillation from the best past checkpoints did not close the gap.</li>
+            <li>With conflict removal, the gap stayed below 1 point at phases 3 and 4.</li>
+            <li>Our final model was 9.2 points better than the best mixture of its past checkpoints on worst-family
+            accuracy, in all 3 seeds.</li>
+        </ul>
+
+        <h2>8. Results</h2>
+        <p>We compare 7 methods for data selection on Qwen3-1.7B. All methods use the same 133,120 training
+        generations.</p>
+        <figure>
+            <img src="images/learning-from-its-own-past/2_final_accuracy.png"
+                 alt="Dot plots of mean and worst-family accuracy for 7 methods. Ours is highest: 40.8% mean and 29.2% worst family.">
+            <figcaption>Held-out accuracy. Large dot: mean of 3 seeds. Small dots: single seeds.</figcaption>
+        </figure>
+        <table>
+            <thead>
+                <tr><th>Method</th><th class="num">Mean</th><th class="num">Worst family</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>PivotRL</td><td class="num">35.3%</td><td class="num">20.3%</td></tr>
+                <tr><td>Game, plain update</td><td class="num">37.0%</td><td class="num">23.5%</td></tr>
+                <tr class="ours"><td>Ours (game + conflict removal)</td><td class="num">40.8%</td><td class="num">29.2%</td></tr>
+            </tbody>
+        </table>
+        <p>The game alone gives a small gain. The same game with conflict removal adds 5.7 points of worst-family accuracy.
+        The two parts work together. Our method also uses fewer total generations than PivotRL (about 158k against 197k),
+        because PivotRL profiles the full pool of 8,000 pivots before training.</p>
+
+        <h2>9. A limit: better decisions did not give a better agent</h2>
+        <p>On Qwen3-4B, held-out pivot accuracy increased from 23.4% to as high as 41.2%. But the resolve rate on
+        SWE-bench Verified decreased from 5.8% to 2.6% or less. This result occurred for all the methods, not only for
+        ours.</p>
+        <figure>
+            <img src="images/learning-from-its-own-past/7_local_vs_agent.png"
+                 alt="Left: Qwen3-4B checkpoints gain pivot accuracy but lose SWE-bench resolve rate. Right: on BFCL, relevance goes up and abstention goes down for all methods.">
+            <figcaption>Left: pivot accuracy against SWE-bench resolve rate. Right: change on BFCL v3 categories.</figcaption>
+        </figure>
+        <p>BFCL v3 shows a possible cause. After training, the models find relevant tools more often (+20 to +28 points).
+        But they abstain less when no tool fits: irrelevance accuracy decreased from 87.9% to 21&ndash;55%. Our training
+        pool contains only tool-call decisions, so "call no tool" never gets a reward. We did not test this hypothesis yet.</p>
+        <p>Two limits apply to this result. The 4B agent runs use 1 rollout per issue (3 for the base model). Also,
+        PivotRL reports SWE-bench gains for a 30B model.</p>
+
+        <h2>10. What this means for self-improving LLMs</h2>
+        <ol>
+            <li><strong>Compare with your own past, not with an absolute score.</strong> Train where the model is behind
+            its best past self. A low score alone does not show where learning can occur.</li>
+            <li><strong>Skills conflict inside each update.</strong> About 43% of family-gradient pairs conflict. Remove
+            the conflicts, or the largest skill controls the update.</li>
+            <li><strong>Measure what the single model keeps.</strong> The population-to-policy gap shows if the deployed
+            model has the skills that its past checkpoints had.</li>
+            <li><strong>Local gains are not yet agent gains.</strong> The training pool also needs decisions to abstain,
+            to ask, to recover, and to stop.</li>
+        </ol>
+        <p><strong>Scope.</strong> All results use 3 seeds, Qwen3-1.7B, and Qwen3-4B. The paired 95% intervals include
+        zero.</p>
+
+        <div class="post-footer">
+            <p>More details are on the <a href="https://ahsanbilal7.github.io/pivotrl-nash/">project page</a>.
+            Questions and comments are welcome on <a href="https://x.com/ahsan_bilal7" target="_blank">X</a> or by
+            <a href="mailto:ahsan.bilal-1@ou.edu">email</a>.</p>
+            <p><a href="index.html" class="post-back">&larr; All posts</a></p>
+        </div>
+    </div>
+</article>
+</main>
+
+</body>
+</html>
