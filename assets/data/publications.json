@@ -13,7 +13,7 @@
         { "name": "Michal Valko",          "href": "https://misovalko.github.io/" },
         { "name": "Dean F. Hougen",        "href": "https://www.cs.ou.edu/~hougen/resume.html" }
       ],
-      "venue": "ICLR'27",
+      "venue": "ICML'27",
       "status": "submitted",
       "links": [
         { "label": "PDF", "href": "https://arxiv.org/pdf/2610.07643" }
@@ -132,7 +132,7 @@
         { "name": "X. Fu",                 "href": "" },
         { "name": "Y. Wen",                "href": "" }
       ],
-      "venue": "ICLR'27",
+      "venue": "ICML'27",
       "status": "submitted",
       "links": []
     }
@@ -151,7 +151,7 @@
         { "name": "Ali Subhan",            "href": "https://alisubhan5341.github.io/" },
         { "name": "John M. Cioffi",        "href": "https://cioffi-group.stanford.edu/" }
       ],
-      "venue": "ICLR'27",
+      "venue": "ICML'27",
       "status": "submitted",
       "links": [
         { "label": "PDF", "href": "https://arxiv.org/pdf/2605.11328" }
@@ -173,7 +173,8 @@
         { "name": "John M. Cioffi",        "href": "https://cioffi-group.stanford.edu/" }
       ],
       "venue": "ICLR'27",
-      "status": "submitted",
+      "status": "accepted",
+      "announced": "Dec 2026",
       "links": [
         { "label": "PDF", "href": "https://arxiv.org/pdf/2605.18721" }
       ]
@@ -211,7 +212,7 @@
         { "name": "Emily Fox",                "href": "https://emilybfox.su.domains/" },
         { "name": "Dean F. Hougen",           "href": "https://www.cs.ou.edu/~hougen/resume.html" }
       ],
-      "venue": "ICLR'27",
+      "venue": "ICML'27",
       "status": "submitted",
       "links": [
         { "label": "PDF", "href": "https://arxiv.org/pdf/2604.06260" }
