@@ -61,7 +61,7 @@
     <a href="index.html" class="post-back">&larr; All posts</a>
 
     <header class="post-header">
-        <span class="blog-meta">December 2026 &middot; 8 min read &middot; Ahsan Bilal</span>
+        <span class="blog-meta">December 2026 &middot; 9 min read &middot; Ahsan Bilal</span>
         <h1>Learning from its own past: a self-evolving curriculum for LLM agents</h1>
         <p class="dek">A self-evolving model must decide what to train on next. We let its own past checkpoints make
         this decision. The model trains where it is behind its best past self, and each update keeps the skills from
@@ -230,11 +230,40 @@
         </figure>
         <p>BFCL v3 shows a possible cause. After training, the models find relevant tools more often (+20 to +28 points).
         But they abstain less when no tool fits: irrelevance accuracy decreased from 87.9% to 21&ndash;55%. Our training
-        pool contains only tool-call decisions, so "call no tool" never gets a reward. We did not test this hypothesis yet.</p>
+        pool contains only tool-call decisions, so "call no tool" never gets a reward. Section 10 gives a test of this hypothesis.</p>
         <p>Two limits apply to this result. The 4B agent runs use 1 rollout per issue (3 for the base model). Also,
         PivotRL reports SWE-bench gains for a 30B model.</p>
 
-        <h2>10. What this means for self-improving LLMs</h2>
+        <h2>10. Update: a test of the abstention hypothesis</h2>
+        <p>At each step, an agent makes one of two decisions: it calls a tool, or it replies with no tool call.
+        In our training data, all decisions expect a tool call. Thus only the first decision gets a reward.</p>
+        <p><strong>Hypothesis.</strong> RL with reward only on tool calls moves the decision toward tool calls, and
+        the model loses its ability to decline a call.</p>
+        <p><strong>Test.</strong> We compare two settings. <em>Tool-call only</em> is the main setting.
+        In <em>tool-call + no-tool</em>, 10% of the decisions in each phase expect a reply with no tool call.
+        This is the only change. The test uses Qwen3-1.7B and one seed.</p>
+        <figure>
+            <img src="images/learning-from-its-own-past/8_no_tool_data.png"
+                 alt="Six methods, two settings. With tool-call + no-tool, BFCL irrelevance rises to about 95 to 98%, BFCL live simple falls to 11 to 34%, and held-out SWE accuracy changes little for most methods.">
+            <figcaption>Open circle: tool-call only. Filled circle: tool-call + no-tool. A red segment shows a
+            decrease. Left: BFCL v3 irrelevance. Middle: BFCL v3 live simple. Right: held-out SWE decisions.</figcaption>
+        </figure>
+        <ul>
+            <li><strong>Tool-call only removes the skill to decline.</strong> BFCL irrelevance decreased from 86.2%
+            (base model) to 0.4&ndash;62.5%. The When2Call hallucination rate increased from 1.2% to
+            3.1&ndash;11.2%. This occurred with all six methods, and also for Qwen3-4B. Thus the cause is the
+            training data, not the selection method.</li>
+            <li><strong>No-tool decisions restore it.</strong> With tool-call + no-tool, BFCL irrelevance is
+            94.6&ndash;97.5%, better than the base model. When2Call macro F1 increased for all six methods.</li>
+            <li><strong>The correction goes too far.</strong> The model now also declines correct calls. BFCL live
+            simple decreased from 72&ndash;78% to 11&ndash;34%. The mix of decision types in the data sets the
+            threshold between "call" and "no call".</li>
+            <li><strong>The main task changes little.</strong> Mean held-out SWE accuracy is 37.1% (tool-call only)
+            and 35.0% (tool-call + no-tool). Most of the difference comes from the game-only method.</li>
+        </ul>
+        <p>The test confirms the hypothesis. We did not yet run full agent tests on the new models.</p>
+
+        <h2>11. What this means for self-improving LLMs</h2>
         <ol>
             <li><strong>Compare with your own past, not with an absolute score.</strong> Train where the model is behind
             its best past self. A low score alone does not show where learning can occur.</li>
@@ -242,11 +271,12 @@
             the conflicts, or the largest skill controls the update.</li>
             <li><strong>Measure what the single model keeps.</strong> The population-to-policy gap shows if the deployed
             model has the skills that its past checkpoints had.</li>
-            <li><strong>Local gains are not yet agent gains.</strong> The training pool also needs decisions to abstain,
-            to ask, to recover, and to stop.</li>
+            <li><strong>Local gains are not yet agent gains.</strong> A model learns only the decision types that
+            get a reward. 10% of "call no tool" data restored abstention, but it also removed correct calls. The pool
+            needs decisions to abstain, to ask, to recover, and to stop,.</li>
         </ol>
-        <p><strong>Scope.</strong> All results use 3 seeds, Qwen3-1.7B, and Qwen3-4B. The paired 95% intervals include
-        zero.</p>
+        <p><strong>Scope.</strong> The main results use 3 seeds, Qwen3-1.7B, and Qwen3-4B. The paired 95% intervals include
+        zero. The test in section 10 uses one seed.</p>
 
         <div class="post-footer">
             <p>More details are on the <a href="https://ahsanbilal7.github.io/pivotrl-nash/">project page</a>.
