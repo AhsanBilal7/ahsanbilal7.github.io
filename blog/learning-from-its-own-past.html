@@ -61,7 +61,7 @@
     <a href="index.html" class="post-back">&larr; All posts</a>
 
     <header class="post-header">
-        <span class="blog-meta">December 2026 &middot; 9 min read &middot; Ahsan Bilal</span>
+        <span class="blog-meta">December 2026 &middot; 10 min read &middot; Ahsan Bilal</span>
         <h1>Learning from its own past: a self-evolving curriculum for LLM agents</h1>
         <p class="dek">A self-evolving model must decide what to train on next. We let its own past checkpoints make
         this decision. The model trains where it is behind its best past self, and each update keeps the skills from
@@ -255,12 +255,46 @@
             training data, not the selection method.</li>
             <li><strong>No-tool decisions restore it.</strong> With tool-call + no-tool, BFCL irrelevance is
             94.6&ndash;97.5%, better than the base model. When2Call macro F1 increased for all six methods.</li>
-            <li><strong>The correction goes too far.</strong> The model now also declines correct calls. BFCL live
+            <li><strong>The correction goes too far.</strong> The model now also declines calls that are correct. BFCL live
             simple decreased from 72&ndash;78% to 11&ndash;34%. The mix of decision types in the data sets the
             threshold between "call" and "no call".</li>
             <li><strong>The main task changes little.</strong> Mean held-out SWE accuracy is 37.1% (tool-call only)
             and 35.0% (tool-call + no-tool). Most of the difference comes from the game-only method.</li>
         </ul>
+        <h3>Did the model lose the skill, or only change its decision?</h3>
+        <p>A low score on "call when a call is correct" has two possible causes. The model can make fewer calls.
+        Or the model can make wrong calls. To separate the two causes, we measured two values on BFCL v3:</p>
+        <ul>
+            <li><strong>Call rate:</strong> the percentage of examples in which the model calls a tool.</li>
+            <li><strong>Accuracy when it calls:</strong> the percentage of correct calls, counted only on the
+            examples in which the model calls a tool.</li>
+        </ul>
+        <table>
+            <thead>
+                <tr><th>Model</th><th class="num">Call rate, live simple</th><th class="num">Accuracy when it calls, live simple</th><th class="num">Accuracy when it calls, simple</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Base model</td><td class="num">90%</td><td class="num">76%</td><td class="num">94%</td></tr>
+                <tr><td>Tool-call only</td><td class="num">98%</td><td class="num">74%</td><td class="num">89%</td></tr>
+                <tr><td>Tool-call + no-tool (6 methods)</td><td class="num">21&ndash;48%</td><td class="num">54&ndash;71%</td><td class="num">78&ndash;94%</td></tr>
+            </tbody>
+        </table>
+        <p>We found three results:</p>
+        <ol>
+            <li><strong>The decision changed most.</strong> Tool-call only makes the model call too often: on the
+            irrelevance test, it calls a tool in 53% of the examples (base model: 14%). Tool-call + no-tool makes
+            the model call too seldom: on live simple, it calls in only 21&ndash;48% of the examples. This change
+            of the decision causes 86&ndash;94% of the accuracy loss on live simple.</li>
+            <li><strong>The skill also decreased a little, but not for all methods.</strong> We compared each model
+            with the base model on the same examples, where both models call a tool. On simple (400 examples), the
+            trained model is correct 5&ndash;16 points less often for four methods and for one tool-call-only run.
+            For two methods, the decrease is not clear.</li>
+            <li><strong>The model does not skip only the hard calls.</strong> The examples that it skips are not
+            harder than the examples that it calls. Thus the skip is not a choice based on skill.</li>
+        </ol>
+        <p>Both effects occur, but the change of the decision is much larger than the loss of skill. This test uses
+        one seed. Only one tool-call-only run kept its per-example outputs, and the live simple groups are small
+        (54&ndash;231 examples).</p>
         <p>The test confirms the hypothesis. We did not yet run full agent tests on the new models.</p>
 
         <h2>11. What this means for self-improving LLMs</h2>
