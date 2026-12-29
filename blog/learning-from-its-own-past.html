@@ -269,16 +269,19 @@
             <li><strong>Accuracy when it calls:</strong> the percentage of correct calls, counted only on the
             examples in which the model calls a tool.</li>
         </ul>
-        <table>
-            <thead>
-                <tr><th>Model</th><th class="num">Call rate, live simple</th><th class="num">Accuracy when it calls, live simple</th><th class="num">Accuracy when it calls, simple</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>Base model</td><td class="num">90%</td><td class="num">76%</td><td class="num">94%</td></tr>
-                <tr><td>Tool-call only</td><td class="num">98%</td><td class="num">74%</td><td class="num">89%</td></tr>
-                <tr><td>Tool-call + no-tool (6 methods)</td><td class="num">21&ndash;48%</td><td class="num">54&ndash;71%</td><td class="num">78&ndash;94%</td></tr>
-            </tbody>
-        </table>
+        <p>On these two BFCL tests, every example needs a call. Thus the score is the call rate multiplied by
+        the accuracy when it calls. The figure shows the two values side by side for each model.</p>
+        <figure>
+            <img src="images/learning-from-its-own-past/9_call_rate_vs_skill.png"
+                 alt="Call rate and accuracy when it calls on BFCL live simple and BFCL simple. With tool-call + no-tool, the call rate falls far below the base model for all six methods. The accuracy when it calls falls much less, and on simple it falls clearly only for four methods.">
+            <figcaption>Each line starts at the base model (dotted line). A long line in a "Call rate" panel shows
+            a change of the decision. A long line in a "Correct when it calls" panel shows a loss of skill. A red
+            line shows a clear loss of skill.</figcaption>
+        </figure>
+        <p>The lines in the call-rate panels are long. With tool-call + no-tool, the call rate falls by
+        43&ndash;69 points on live simple and by 13&ndash;52 points on simple. The lines in the accuracy panels
+        are short. The accuracy when it calls falls by 5&ndash;22 points on live simple and by 0&ndash;16 points
+        on simple.</p>
         <p>We found three results:</p>
         <ol>
             <li><strong>The decision changed most.</strong> Tool-call only makes the model call too often: on the
@@ -307,7 +310,7 @@
             model has the skills that its past checkpoints had.</li>
             <li><strong>Local gains are not yet agent gains.</strong> A model learns only the decision types that
             get a reward. 10% of "call no tool" data restored abstention, but it also removed correct calls. The pool
-            needs decisions to abstain, to ask, to recover, and to stop,.</li>
+            needs decisions to abstain, to ask, to recover, and to stop.</li>
         </ol>
         <p><strong>Scope.</strong> The main results use 3 seeds, Qwen3-1.7B, and Qwen3-4B. The paired 95% intervals include
         zero. The test in section 10 uses one seed.</p>
